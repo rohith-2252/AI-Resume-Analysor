@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeScan.ai — AI ATS Resume Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" />
+          <rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" opacity="0.45" />
+          <rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" opacity="0.45" />
+          <rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" />
+        </svg>
+      </span>
+      ResumeScan<span class="accent">.ai</span>
+    </div>
+    <div class="topbar__status" id="modeBadge">
+      <span class="dot"></span> checking engine&hellip;
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="hero">
+      <div class="hero__content">
+        <p class="eyebrow">AI RESUME LAB · LEARN BY BUILDING</p>
+        <h1>Will a bot reject your resume<br />before a human even sees it?</h1>
+        <p class="hero__sub">
+          Drop in your resume for a 12&#8209;point ATS scan. Get a score, your detected skills,
+          your best&#8209;fit roles, and the exact fixes to make &mdash; powered by the OpenAI API
+          and a tiny embeddings&#8209;based matcher running underneath.
+        </p>
+
+        <div class="upload-card">
+          <div class="tabs" role="tablist">
+            <button class="tab is-active" data-tab="file" role="tab" aria-selected="true">Upload file</button>
+            <button class="tab" data-tab="paste" role="tab" aria-selected="false">Paste text</button>
+          </div>
+
+          <div class="tab-panel is-active" data-panel="file">
+            <label class="dropzone" id="dropzone" for="fileInput" tabindex="0">
+              <input type="file" id="fileInput" accept=".pdf,.docx,.txt" hidden />
+              <svg class="dropzone__icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="6" y="6" width="28" height="36" rx="3" stroke="currentColor" stroke-width="2.5" />
+                <path d="M14 16h12M14 23h12M14 30h7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                <circle cx="35" cy="35" r="11" fill="var(--surface)" stroke="currentColor" stroke-width="2.5" />
+                <path d="M35 30v10M30 35l5-5 5 5" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <p class="dropzone__title">Drop your resume here or <span>browse</span></p>
+              <p class="dropzone__hint">PDF, DOCX or TXT &middot; max 2MB</p>
+            </label>
+            <p class="filename" id="fileName" hidden></p>
+          </div>
+
+          <div class="tab-panel" data-panel="paste">
+            <textarea id="pasteInput" class="paste-area" rows="7" placeholder="Paste your resume text here&hellip;"></textarea>
+          </div>
+
+          <button class="btn-primary" id="analyzeBtn" type="button">
+            <span class="btn-label">Scan my resume</span>
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <p class="upload-error" id="uploadError" hidden></p>
+        </div>
+      </div>
+
+      <div class="hero__visual" aria-hidden="true">
+        <div class="scan-stage">
+          <div class="resume-card resume-card--back">
+            <div class="rc-header rc-header--ghost"></div>
+            <div class="rc-lines">
+              <span class="rc-line w-70"></span>
+              <span class="rc-line w-90"></span>
+              <span class="rc-line w-60"></span>
+              <span class="rc-line w-80"></span>
+              <span class="rc-line w-50"></span>
+            </div>
+          </div>
+
+          <div class="resume-card resume-card--front">
+            <div class="scan-beam"></div>
+
+            <div class="rc-header">
+              <div class="rc-avatar"></div>
+              <div class="rc-header__text">
+                <span class="rc-name"></span>
+                <span class="rc-title"></span>
+              </div>
+            </div>
+
+            <div class="rc-section" data-section="1">
+              <span class="rc-tag">EXPERIENCE</span>
+              <span class="rc-line w-95"></span>
+              <span class="rc-line w-85"></span>
+              <span class="rc-line w-70"></span>
+            </div>
+
+            <div class="rc-section" data-section="2">
+              <span class="rc-tag">EDUCATION</span>
+              <span class="rc-line w-60"></span>
+              <span class="rc-line w-75"></span>
+            </div>
+
+            <div class="rc-section" data-section="3">
+              <span class="rc-tag">SKILLS</span>
+              <span class="rc-pills">
+                <span class="rc-pill"></span><span class="rc-pill"></span><span class="rc-pill"></span><span class="rc-pill"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="score-orb">
+            <span class="score-orb__num" id="orbScore">0</span>
+            <span class="score-orb__label">ATS score</span>
+          </div>
+
+          <span class="sparkle s1" aria-hidden="true">&#10022;</span>
+          <span class="sparkle s2" aria-hidden="true">&#10038;</span>
+          <span class="sparkle s3" aria-hidden="true">&#10022;</span>
+          <span class="sparkle s4" aria-hidden="true">&#10038;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="how" id="how">
+      <p class="eyebrow">UNDER THE HOOD</p>
+      <h2>The pipeline you're learning by building this</h2>
+      <div class="pipeline">
+        <div class="pipeline__step">
+          <span class="pipeline__num">01</span>
+          <h3>Frontend</h3>
+          <p>You drop a file or paste text. JavaScript reads it and sends it to the backend over <code>fetch()</code>.</p>
+        </div>
+        <div class="pipeline__arrow" aria-hidden="true">&rarr;</div>
+        <div class="pipeline__step">
+          <span class="pipeline__num">02</span>
+          <h3>Backend (Express)</h3>
+          <p>Node.js extracts plain text from your PDF/DOCX, then runs quick heuristic checks (regex, word count).</p>
+        </div>
+        <div class="pipeline__arrow" aria-hidden="true">&rarr;</div>
+        <div class="pipeline__step">
+          <span class="pipeline__num">03</span>
+          <h3>OpenAI API</h3>
+          <p>The resume text is sent to a chat model for scoring, skill extraction, and suggestions &mdash; returned as JSON.</p>
+        </div>
+        <div class="pipeline__arrow" aria-hidden="true">&rarr;</div>
+        <div class="pipeline__step">
+          <span class="pipeline__num">04</span>
+          <h3>Embeddings + RAG</h3>
+          <p>Your resume is embedded into a vector and compared against job-role vectors with cosine similarity.</p>
+        </div>
+        <div class="pipeline__arrow" aria-hidden="true">&rarr;</div>
+        <div class="pipeline__step">
+          <span class="pipeline__num">05</span>
+          <h3>Response</h3>
+          <p>Everything comes back as one JSON object, which this page renders &mdash; the result below.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <section class="results" id="results" hidden>
+      <div class="results__header">
+        <div class="score-gauge">
+          <svg viewBox="0 0 140 140" aria-hidden="true">
+            <circle class="gauge-track" cx="70" cy="70" r="60"></circle>
+            <circle class="gauge-fill" id="gaugeFill" cx="70" cy="70" r="60"></circle>
+          </svg>
+          <div class="score-gauge__inner">
+            <span class="score-gauge__value" id="scoreValue">0</span>
+            <span class="score-gauge__max">/100</span>
+          </div>
+        </div>
+
+        <div class="results__summary">
+          <p class="eyebrow" id="modeLabel">Scan complete</p>
+          <h2 id="summaryText">&nbsp;</h2>
+          <p class="role-pill" id="rolePill" hidden>
+            Best&#8209;fit role: <strong id="roleName"></strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="results__grid">
+        <div class="panel">
+          <h3>Scan checklist <span class="tally" id="checksTally"></span></h3>
+          <ul class="checklist" id="checklist"></ul>
+        </div>
+
+        <div class="panel">
+          <h3>Detected skills</h3>
+          <div class="skill-tags" id="skillTags"></div>
+
+          <h3 class="panel__second-title">Best&#8209;fit roles</h3>
+          <div class="role-matches" id="roleMatches"></div>
+        </div>
+
+        <div class="panel panel--wide">
+          <h3>Top fixes</h3>
+          <ol class="fixes" id="fixesList"></ol>
+        </div>
+      </div>
+
+      <button class="btn-secondary" id="resetBtn" type="button">Scan another resume</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built as a learn-by-doing AI project &mdash; Express + OpenAI API + embeddings (RAG&#8209;lite).</p>
+  </footer>
+
+  <!-- Loading overlay shown while the backend / OpenAI call is in flight -->
+  <div class="loading-overlay" id="loadingOverlay" hidden>
+    <div class="loading-card">
+      <div class="loading-bar"><span></span></div>
+      <p id="loadingText">Reading your resume&hellip;</p>
+    </div>
+  </div>
+
+  <script src="/js/script.js"></script>
+</body>
+</html>
